@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>堡坎安全软件 · 系统护墙</title>
+  <link rel="stylesheet" href="./src/style.css" />
+</head>
+<body>
+  <div id="demo-banner" class="demo-banner" hidden>
+    浏览器预览模式 · 以下为界面演示数据，实际防护功能请在 Windows 桌面端运行
+  </div>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <svg class="brand-icon" viewBox="0 0 64 64" aria-hidden="true">
+          <path d="M8 8h48v22c0 13-10 21-24 27C18 51 8 43 8 30V8z" fill="#2c3e50" stroke="#e0a654" stroke-width="2.5"/>
+          <rect x="15" y="15" width="34" height="6" rx="1" fill="#e0a654"/>
+          <g fill="#cbb18c">
+            <rect x="15" y="24" width="16" height="7"/><rect x="33" y="24" width="16" height="7"/>
+            <rect x="15" y="33" width="8" height="7"/><rect x="25" y="33" width="16" height="7"/><rect x="43" y="33" width="6" height="7"/>
+            <rect x="19" y="42" width="14" height="7"/><rect x="35" y="42" width="12" height="7"/>
+          </g>
+        </svg>
+        <div>
+          <div class="brand-title">堡坎安全软件</div>
+          <div class="brand-sub">BAOKAN · 系统护墙</div>
+        </div>
+      </div>
+
+      <nav class="nav" id="nav">
+        <button class="nav-item active" data-view="dashboard"><span class="nav-ico">▦</span>概览</button>
+        <button class="nav-item" data-view="scan"><span class="nav-ico">◎</span>病毒扫描</button>
+        <button class="nav-item" data-view="traffic"><span class="nav-ico">⇅</span>流量监控</button>
+        <button class="nav-item" data-view="popup"><span class="nav-ico">⊞</span>弹窗管理</button>
+        <button class="nav-item" data-view="context"><span class="nav-ico">☰</span>右键管理</button>
+        <button class="nav-item" data-view="destroy"><span class="nav-ico">✕</span>文件毁灭</button>
+        <button class="nav-item" data-view="quarantine"><span class="nav-ico">▣</span>隔离区</button>
+        <button class="nav-item" data-view="settings"><span class="nav-ico">⚙</span>设置</button>
+      </nav>
+
+      <div class="sidebar-foot">
+        <div class="guard-pill"><span class="dot ok"></span> 用户态运行 · 无驱动</div>
+        <div class="foot-version" id="foot-version">版本 0.1.0 · WorkBuddy &amp; likeweixue</div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <h1 id="view-title">概览</h1>
+          <p class="topbar-sub" id="view-sub">像贵州山地的堡坎护墙一样，守住系统边界</p>
+        </div>
+        <div class="topbar-actions">
+          <span class="chip" id="engine-chip">引擎加载中…</span>
+          <button class="btn ghost" id="btn-refresh">刷新</button>
+        </div>
+      </header>
+
+      <div class="content">
+        <!-- 概览 -->
+        <section class="view active" id="view-dashboard">
+          <div class="hero-card">
+            <div class="hero-left">
+              <div class="hero-tag">护墙状态</div>
+              <h2>系统边界已就绪</h2>
+              <p>堡坎不做堡垒，只做护墙：纯用户态、保守克制、不碰系统关键文件。所有破坏性操作均经过关键路径保护校验。</p>
+              <div class="hero-actions">
+                <button class="btn primary" data-go="scan">开始病毒扫描</button>
+                <button class="btn" data-go="traffic">查看实时流量</button>
+              </div>
+            </div>
+            <div class="hero-stats" id="dash-stats"></div>
+          </div>
+
+          <div class="card-grid cols-3" id="dash-modules"></div>
+
+          <div class="card">
+            <div class="card-head"><h3>设计红线</h3></div>
+            <div class="redlines">
+              <div><strong>01</strong><span>不写内核驱动</span><small>先验证用户态 MVP，避开驱动签名门槛</small></div>
+              <div><strong>02</strong><span>不碰系统关键文件</span><small>删除/隔离/禁用前强制路径保护</small></div>
+              <div><strong>03</strong><span>不捆绑真实恶意样本</span><small>仅内置 EICAR 无害测试标准与开源规则格式</small></div>
+              <div><strong>04</strong><span>可逆优先</span><small>右键禁用采用注册表键重命名，隔离区可还原</small></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 病毒扫描 -->
+        <section class="view" id="view-scan">
+          <div class="card">
+            <div class="card-head"><h3>特征扫描</h3><span class="hint" id="rule-summary"></span></div>
+            <div class="form-row">
+              <input id="scan-target" class="input flex" placeholder="输入文件或目录，如 %USERPROFILE%\Desktop" value="%USERPROFILE%\Desktop" />
+              <button class="btn primary" id="btn-scan">开始扫描</button>
+              <button class="btn" id="btn-reload-rules">重载规则</button>
+            </div>
+            <div class="form-row options">
+              <label class="check"><input type="checkbox" id="scan-recursive" checked /> 递归子目录</label>
+              <label class="check"><input type="checkbox" id="scan-quarantine" /> 命中后自动隔离（提示级不自动隔离）</label>
+              <span class="hint">支持 YARA 子集、ClamAV HDB/LDB、公开 IOC 哈希；超大文件仅做哈希比对</span>
+            </div>
+          </div>
+          <div class="card" id="scan-result-card">
+            <div class="card-head"><h3>扫描结果</h3><span class="hint" id="scan-meta">尚未扫描</span></div>
+            <div id="scan-result"></div>
+          </div>
+        </section>
+
+        <!-- 流量监控 -->
+        <section class="view" id="view-traffic">
+          <div class="card">
+            <div class="card-head">
+              <h3>逐进程网络流量</h3>
+              <div class="head-right">
+                <label class="check"><input type="checkbox" id="traffic-auto" checked /> 每 2 秒自动刷新</label>
+                <button class="btn" id="btn-traffic-refresh">立即采样</button>
+              </div>
+            </div>
+            <div class="kpi-row" id="traffic-kpi"></div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>进程</th><th>PID</th><th class="num">连接数</th><th class="num">上传 ↑</th><th class="num">下载 ↓</th><th>路径</th></tr></thead>
+                <tbody id="traffic-body"></tbody>
+              </table>
+            </div>
+            <p class="hint" id="traffic-note"></p>
+          </div>
+          <div class="card">
+            <div class="card-head"><h3>网卡累计流量</h3></div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>网卡</th><th>索引</th><th class="num">累计上传</th><th class="num">累计下载</th></tr></thead>
+                <tbody id="iface-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 弹窗管理 -->
+        <section class="view" id="view-popup">
+          <div class="card">
+            <div class="card-head">
+              <h3>窗口与广告弹窗</h3>
+              <div class="head-right">
+                <label class="check"><input type="checkbox" id="popup-auto" /> 自动关闭黑名单弹窗</label>
+                <button class="btn" id="btn-popup-refresh">刷新窗口</button>
+                <button class="btn" id="btn-popup-auto-close">执行自动清理</button>
+              </div>
+            </div>
+            <p class="hint">仅对用户进程窗口生效，系统进程与堡坎自身窗口受保护，不会误关。</p>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>状态</th><th>窗口标题</th><th>进程</th><th>类名</th><th>命中规则</th><th>操作</th></tr></thead>
+                <tbody id="popup-body"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h3>弹窗黑名单</h3></div>
+            <div class="form-row">
+              <select id="popup-match" class="select">
+                <option value="title_contains">标题包含</option>
+                <option value="process_path_contains">进程路径包含</option>
+                <option value="class_equals">窗口类名等于</option>
+              </select>
+              <input id="popup-pattern" class="input flex" placeholder="如：推广 / AppData\AdWare" />
+              <button class="btn primary" id="btn-popup-add-rule">添加规则</button>
+            </div>
+            <div id="popup-rules"></div>
+          </div>
+        </section>
+
+        <!-- 右键管理 -->
+        <section class="view" id="view-context">
+          <div class="card">
+            <div class="card-head">
+              <h3>资源管理器右键扩展</h3>
+              <div class="head-right">
+                <span class="hint" id="context-count"></span>
+                <button class="btn" id="btn-context-refresh">重新枚举</button>
+              </div>
+            </div>
+            <p class="hint">禁用采用注册表键重命名（追加 __baokan_disabled），保留原始 CLSID，可一键恢复；系统内置扩展禁止禁用。</p>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>风险</th><th>扩展名称</th><th>位置</th><th>DLL 路径</th><th>状态</th><th>操作</th></tr></thead>
+                <tbody id="context-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 文件毁灭 -->
+        <section class="view" id="view-destroy">
+          <div class="danger-banner">⚠ 文件毁灭会覆盖并永久删除文件，不可恢复。堡坎会阻止系统关键路径与自身数据目录，请再次确认目标。</div>
+          <div class="card">
+            <div class="card-head"><h3>强力删除目标</h3></div>
+            <div class="form-row">
+              <input id="destroy-target" class="input flex" placeholder="输入要彻底删除的文件完整路径" />
+              <button class="btn" id="btn-inspect">检测占用</button>
+              <button class="btn danger" id="btn-destroy">执行毁灭</button>
+            </div>
+            <div class="form-row options">
+              <label class="check">覆盖遍数
+                <select id="destroy-passes" class="select small">
+                  <option value="0">0 · 直接删除</option>
+                  <option value="1" selected>1 · 填零</option>
+                  <option value="3">3 · 零 / FF / 随机</option>
+                </select>
+              </label>
+              <label class="check"><input type="checkbox" id="destroy-close-locks" /> 请求占用程序退出（Restart Manager）</label>
+              <label class="check"><input type="checkbox" id="destroy-backup" /> 先移入隔离区（可还原，不粉碎）</label>
+            </div>
+            <div id="destroy-result"></div>
+          </div>
+        </section>
+
+        <!-- 隔离区 -->
+        <section class="view" id="view-quarantine">
+          <div class="card">
+            <div class="card-head">
+              <h3>隔离区</h3>
+              <div class="head-right">
+                <span class="hint" id="quar-count"></span>
+                <button class="btn" id="btn-quar-refresh">刷新</button>
+                <button class="btn danger-ghost" id="btn-quar-clear">清空隔离区</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>文件名</th><th>原因 / 命中规则</th><th>原路径</th><th>时间</th><th>操作</th></tr></thead>
+                <tbody id="quar-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 设置 -->
+        <section class="view" id="view-settings">
+          <div class="card">
+            <div class="card-head"><h3>扫描与云查询</h3></div>
+            <div class="settings-grid">
+              <label>内容特征扫描上限（MB）<input id="cfg-max-mb" class="input" type="number" min="1" max="1024" /></label>
+              <label>单次扫描文件上限<input id="cfg-max-files" class="input" type="number" min="100" max="2000000" /></label>
+              <label class="full">排除路径（每行一条）<textarea id="cfg-excluded" class="input textarea" rows="3" placeholder="C:\SomeSafeFolder"></textarea></label>
+              <label class="check full"><input type="checkbox" id="cfg-cloud" /> 启用云哈希查询（仅上传 SHA-256，默认关闭）</label>
+              <label class="full">云端查询地址<input id="cfg-endpoint" class="input" /></label>
+              <label class="full">扫描上限说明：超过上限的文件只比对 SHA-256 哈希，不读入内容。</label>
+            </div>
+            <div class="form-row"><button class="btn primary" id="btn-save-config">保存设置</button></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h3>关于堡坎</h3></div>
+            <div id="about-box" class="about"></div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <div id="toast" class="toast" hidden></div>
+  <script src="./src/app.js"></script>
+</body>
+</html>

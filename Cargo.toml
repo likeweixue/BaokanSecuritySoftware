@@ -1,0 +1,20 @@
+[workspace]
+resolver = "2"
+members = ["crates/baokan-core", "apps/baokan-desktop"]
+default-members = ["crates/baokan-core"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+authors = ["WorkBuddy & likeweixue"]
+license = "MIT"
+repository = "https://github.com/likeweixue/BaokanSecuritySoftware"
+description = "堡坎安全软件 - 守护系统边界的用户态 Windows 安全工具"
+
+[workspace.dependencies]
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+sha2 = "0.10"
+hex = "0.4"
+walkdir = "2.5"
+chrono = { version = "0.4", features = ["serde"] }

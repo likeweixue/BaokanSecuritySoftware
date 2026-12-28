@@ -1,0 +1,17 @@
+[package]
+name = "baokan-desktop"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "堡坎安全软件 Windows 桌面端（Tauri v2）"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde.workspace = true
+serde_json.workspace = true
+baokan-core = { path = "../../crates/baokan-core" }

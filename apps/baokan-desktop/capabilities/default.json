@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "堡坎桌面端基础权限（不使用额外插件）",
+  "windows": ["main"],
+  "permissions": ["core:default"]
+}
